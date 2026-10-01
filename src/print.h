@@ -26,6 +26,9 @@
 #define Mode1024x768_24  0x0118 /* 16m */
 #define Mode1024x768_32  0x0118 /* 16m */
 
+#define FONT_SIZE 2
+#define FONT_FRACTION 0.5f 
+
 typedef struct {
   u8 a;
   u8 r;
@@ -33,9 +36,28 @@ typedef struct {
   u8 b;
 } Color;
 
-#define VIDEO_WIDTH  1024
-#define VIDEO_HEIGHT 768
-#define VIDEO_BPP    32
+static const Color COLOR_BLACK       = { 255,   0,   0,   0 };
+static const Color COLOR_WHITE       = { 255, 255, 255, 255 };
+static const Color COLOR_RED         = { 255, 255,   0,   0 };
+static const Color COLOR_GREEN       = { 255,   0, 128,   0 };
+static const Color COLOR_BLUE        = { 255,   0,   0, 255 };
+static const Color COLOR_YELLOW      = { 255, 255, 255,   0 };
+static const Color COLOR_CYAN        = { 255,   0, 255, 255 };
+static const Color COLOR_MAGENTA     = { 255, 255,   0, 255 };
+static const Color COLOR_ORANGE      = { 255, 255, 165,   0 };
+static const Color COLOR_PURPLE      = { 255,   128,  0, 128 };
+static const Color COLOR_PINK        = { 255, 255, 192, 203 };
+static const Color COLOR_BROWN       = { 255, 165,  42,  42 };
+static const Color COLOR_GRAY        = { 255, 128, 128, 128 };
+static const Color COLOR_DARK_GRAY   = { 255,  64,  64,  64 };
+static const Color COLOR_LIGHT_GRAY  = { 255, 192, 192, 192 };
+static const Color COLOR_NAVY        = { 255,   0,   0, 128 };
+static const Color COLOR_TEAL        = { 255,   0, 128, 128 };
+static const Color COLOR_LIME        = { 255,   0, 255,   0 };
+static const Color COLOR_MAROON      = { 255, 128,   0,   0 };
+static const Color COLOR_OLIVE       = { 255, 128, 128,   0 };
+static const Color COLOR_TRANSPARENT = { 0, 0, 0, 0 };
+
 
 typedef struct {
   u32 *address;
@@ -55,7 +77,7 @@ static void video_init(multiboot_info *mbi)
   framebuffer.pitch  = mbi->framebuffer_pitch;
   framebuffer.width  = mbi->framebuffer_width;
   framebuffer.height = mbi->framebuffer_height;
-  framebuffer.bpp    = mbi->framebuffer_bpp;
+  framebuffer.bpp    = (u32)(mbi->framebuffer_bpp / 8);
 }
 
 static inline void put_pixel(u32 x, u32 y, Color color)
@@ -63,16 +85,16 @@ static inline void put_pixel(u32 x, u32 y, Color color)
   if (x >= framebuffer.width || y >= framebuffer.height)
     return;
 
-  u8 *pixel = (u8 *)(0x00200000) + y * framebuffer.pitch + x * (u32)(framebuffer.bpp / 8);
+  u8 *pixel = (u8 *)(framebuffer.address) + y * framebuffer.pitch + x * framebuffer.bpp;
 
-  if(framebuffer.bpp == 16){
+  if(framebuffer.bpp == 2){
     u16 out =  ((color.r & 0x1F) << 11) | ((color.g & 0x3F) << 5) | (color.b & 0x1F);
     *(u16*)pixel = out;
-  }else if (framebuffer.bpp == 24) {
+  }else if (framebuffer.bpp == 3) {
     pixel[0] = color.b;
     pixel[1] = color.g;
     pixel[2] = color.r;
-  }else if (framebuffer.bpp == 32) {
+  }else if (framebuffer.bpp == 4) {
     pixel[0] = color.a;
     pixel[1] = color.b;
     pixel[2] = color.g;
@@ -94,38 +116,33 @@ typedef struct{
   u32 y;
 } PrintCtx;
 
-static void cvar_print(PrintCtx* ctx , const char* msg){
-  Color fontcolor = {
-    .r = 255,
-    .g = 255,
-    .b = 255,
-  };
-
+static void cvar_print(PrintCtx* ctx , const char* msg , Color fgcolor , Color bgcolor){
   u8 out[CVAR_FONT_HEIGHT];
   u64 msg_size = cvar_strlen(msg);
 
-#define FONT_SIZE 2
-#define FONT_FRACTION 1/FONT_SIZE
+  u32 height = CVAR_FONT_HEIGHT * FONT_SIZE;
+  u32 width = 8 * FONT_SIZE;
 
   for(u64 i = 0 ; i < msg_size  ; i++){
     if(msg[i] == '\n') {
       ctx->x = 0;
-      ctx->y += CVAR_FONT_HEIGHT * FONT_SIZE;
-
+      ctx->y += height;
       continue;
     }
 
     GetFontFor(msg[i], out);
 
-    for(u32 j = 0 ; j < CVAR_FONT_HEIGHT * FONT_SIZE; j++){
-      for(i32 k = 0; k < 8 * FONT_SIZE ; k++){
-        if((out[(u32)j * FONT_FRACTION] << (u32)k * FONT_FRACTION) & 0x80){
-          put_pixel(ctx->x + k, ctx->y + j, fontcolor);
+    for(u32 j = 0 ; j < height; j++){
+      for(i32 k = 0; k < width ; k++){
+        if((out[(u32)(j * FONT_FRACTION)] << (u32)(k * FONT_FRACTION)) & 0x80){
+          put_pixel(ctx->x + k, ctx->y + j, fgcolor);
+        }else{
+          put_pixel(ctx->x + k, ctx->y + j, bgcolor);
         }
       }
     }
 
-    ctx->x += 8 * FONT_SIZE;
+    ctx->x += width;
 
     if(ctx->x > framebuffer.width) ctx->x = 0;
     if(ctx->y > framebuffer.height) ctx->y = 0;

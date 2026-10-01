@@ -19,7 +19,6 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
   clear_screen((Color){.r = 0 , .g = 0 , .b = 255, .a = 0});
   
   PrintCtx printCtx = {};
-  cvar_print(&printCtx, "Hello world \n");
-  cvar_print(&printCtx, "Multiline support \n");
-  //clear_screen((Color){.r = 0 , .g = 255 , .b = 255, .a = 0});
+  cvar_print(&printCtx, "Hello world \n" , COLOR_CYAN , COLOR_BLACK);
+  cvar_print(&printCtx, "Multiline support \n" , COLOR_CYAN , COLOR_BLACK);
 }
