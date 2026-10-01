@@ -29,6 +29,7 @@
 #define FONT_SIZE 2
 #define FONT_FRACTION 0.5f 
 
+
 typedef struct {
   u8 a;
   u8 r;
@@ -67,87 +68,16 @@ typedef struct {
   u32 bpp;
 } Framebuffer;
 
-static Framebuffer framebuffer;
-
-static void video_init(multiboot_info *mbi)
-{
-  framebuffer.address =
-    (u32 *)mbi->framebuffer_addr;
-
-  framebuffer.pitch  = mbi->framebuffer_pitch;
-  framebuffer.width  = mbi->framebuffer_width;
-  framebuffer.height = mbi->framebuffer_height;
-  framebuffer.bpp    = (u32)(mbi->framebuffer_bpp / 8);
-}
-
-static inline void put_pixel(u32 x, u32 y, Color color)
-{
-  if (x >= framebuffer.width || y >= framebuffer.height)
-    return;
-
-  u8 *pixel = (u8 *)(framebuffer.address) + y * framebuffer.pitch + x * framebuffer.bpp;
-
-  if(framebuffer.bpp == 2){
-    u16 out =  ((color.r & 0x1F) << 11) | ((color.g & 0x3F) << 5) | (color.b & 0x1F);
-    *(u16*)pixel = out;
-  }else if (framebuffer.bpp == 3) {
-    pixel[0] = color.b;
-    pixel[1] = color.g;
-    pixel[2] = color.r;
-  }else if (framebuffer.bpp == 4) {
-    pixel[0] = color.a;
-    pixel[1] = color.b;
-    pixel[2] = color.g;
-    pixel[3] = color.r;
-  }
-}
-
-static void clear_screen(Color color)
-{
-  for (u32 y = 0; y < framebuffer.height; y++) {
-    for (u32 x = 0; x < framebuffer.width; x++) {
-      put_pixel(x, y, color);
-    }
-  }
-}
+void video_init(multiboot_info *mbi) ;
+static inline void put_pixel(u32 x, u32 y, Color color) ;
+void clear_screen(Color color) ;
 
 typedef struct{
   u32 x;
   u32 y;
 } PrintCtx;
 
-static void cvar_print(PrintCtx* ctx , const char* msg , Color fgcolor , Color bgcolor){
-  u8 out[CVAR_FONT_HEIGHT];
-  u64 msg_size = cvar_strlen(msg);
-
-  u32 height = CVAR_FONT_HEIGHT * FONT_SIZE;
-  u32 width = 8 * FONT_SIZE;
-
-  for(u64 i = 0 ; i < msg_size  ; i++){
-    if(msg[i] == '\n') {
-      ctx->x = 0;
-      ctx->y += height;
-      continue;
-    }
-
-    GetFontFor(msg[i], out);
-
-    for(u32 j = 0 ; j < height; j++){
-      for(i32 k = 0; k < width ; k++){
-        if((out[(u32)(j * FONT_FRACTION)] << (u32)(k * FONT_FRACTION)) & 0x80){
-          put_pixel(ctx->x + k, ctx->y + j, fgcolor);
-        }else{
-          put_pixel(ctx->x + k, ctx->y + j, bgcolor);
-        }
-      }
-    }
-
-    ctx->x += width;
-
-    if(ctx->x > framebuffer.width) ctx->x = 0;
-    if(ctx->y > framebuffer.height) ctx->y = 0;
-  }
-}
+void cvar_print(const char* msg , Color fgcolor , Color bgcolor , ...);
 
 #endif
 

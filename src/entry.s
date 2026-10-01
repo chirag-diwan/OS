@@ -16,8 +16,8 @@
 .long 0     # offset 24: bss_end_addr
 .long 0     # offset 28: entry_addr
 .long 0
-.long 0
-.long 0
+.long 1024
+.long 768
 .long 32
 
 .section .bss
@@ -38,6 +38,7 @@ stack_top:
 .code32
 .global _start
 .extern kernel_main
+.extern idtr
 
 _start:
   cli
@@ -76,6 +77,7 @@ _start:
   
   lgdt [gdt64_pointer]
 
+  lidt idtr
   ljmp [long_mode_jump]
 
 .code64
@@ -91,6 +93,7 @@ _start64:
   mov esi, esi
   mov rdx , p4_table
 
+  sti
   call kernel_main
 
 halt_loop:
