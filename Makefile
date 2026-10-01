@@ -61,7 +61,7 @@ run: build
 run-monitor: build
 	qemu-system-x86_64 -cdrom bootable.iso -monitor stdio
 
-debug: build
+debug:build
 	qemu-system-x86_64 -cdrom bootable.iso -device virtio-gpu-pci -S -s &
 	gdb build/kernel
 

@@ -2,12 +2,15 @@
 #include "types.h"
 #include "print.h"
 #include "memory.h"
+#include "intrinsic.h"
 
 #define PAGE_TBL_ENTRY_SIZE
 
 static PrintCtx cvarPrintCtx = {0};
 
 void kernel_main(void* magic , void* infoptr , void* p4_table){
+  //enable_sse();
+  
   AllocatorCtx ctx = cvar_get_allocator_ctx();
   PageTableCtx pt_ctx = cvar_get_pt_ctx(&ctx);
 
