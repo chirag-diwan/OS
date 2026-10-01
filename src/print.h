@@ -63,20 +63,20 @@ static inline void put_pixel(u32 x, u32 y, Color color)
   if (x >= framebuffer.width || y >= framebuffer.height)
     return;
 
-  u8 *pixel = (u8 *)framebuffer.address + y * framebuffer.pitch + x * (u32)(framebuffer.bpp / 8);
+  u8 *pixel = (u8 *)(0x00200000) + y * framebuffer.pitch + x * (u32)(framebuffer.bpp / 8);
 
   if(framebuffer.bpp == 16){
     u16 out =  ((color.r & 0x1F) << 11) | ((color.g & 0x3F) << 5) | (color.b & 0x1F);
     *(u16*)pixel = out;
   }else if (framebuffer.bpp == 24) {
-    pixel[0] = color.r;
+    pixel[0] = color.b;
+    pixel[1] = color.g;
+    pixel[2] = color.r;
+  }else if (framebuffer.bpp == 32) {
+    pixel[0] = color.a;
     pixel[1] = color.b;
     pixel[2] = color.g;
-  }else if (framebuffer.bpp == 32) {
-    pixel[0] = color.r;
-    pixel[1] = color.g;
-    pixel[2] = color.b;
-    pixel[3] = color.a;
+    pixel[3] = color.r;
   }
 }
 
@@ -95,33 +95,37 @@ typedef struct{
 } PrintCtx;
 
 static void cvar_print(PrintCtx* ctx , const char* msg){
-  u8 out[CVAR_FONT_HEIGHT];
-
   Color fontcolor = {
-    .a = 255,
     .r = 255,
     .g = 255,
     .b = 255,
   };
 
+  u8 out[CVAR_FONT_HEIGHT];
+  u64 msg_size = cvar_strlen(msg);
 
-  for(u64 i = 0 ; i < cvar_strlen(msg) ; i++){
+#define FONT_SIZE 2
+#define FONT_FRACTION 1/FONT_SIZE
+
+  for(u64 i = 0 ; i < msg_size  ; i++){
     if(msg[i] == '\n') {
       ctx->x = 0;
-      ctx->y++;
+      ctx->y += CVAR_FONT_HEIGHT * FONT_SIZE;
 
       continue;
     }
 
     GetFontFor(msg[i], out);
 
-    for(u32 j = 0 ; j < CVAR_FONT_HEIGHT ; j++){
-      for(u32 k = 0; k < 8 ; k++){
-        clear_screen(fontcolor);
+    for(u32 j = 0 ; j < CVAR_FONT_HEIGHT * FONT_SIZE; j++){
+      for(i32 k = 0; k < 8 * FONT_SIZE ; k++){
+        if((out[(u32)j * FONT_FRACTION] << (u32)k * FONT_FRACTION) & 0x80){
+          put_pixel(ctx->x + k, ctx->y + j, fontcolor);
+        }
       }
     }
 
-    ctx->x += 8;
+    ctx->x += 8 * FONT_SIZE;
 
     if(ctx->x > framebuffer.width) ctx->x = 0;
     if(ctx->y > framebuffer.height) ctx->y = 0;

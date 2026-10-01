@@ -32,7 +32,7 @@ int cvar_strcmp_n(const char* s1 , u64 size , const char* s2){
 /*Returns length of a null terminated string*/
 u64 cvar_strlen(const char* str){
   u64 size = 0;
-  while(str){
+  while(*str){
     size++;
     str++;
   }

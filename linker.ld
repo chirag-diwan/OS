@@ -4,6 +4,7 @@ SECTIONS
 {
   . = 1M;
 
+  kernel_start = .;
   .text : ALIGN(4K)
   {
     KEEP(*(.multiboot))
@@ -25,5 +26,7 @@ SECTIONS
     *(COMMON)
       *(.bss)
   }
+
+  kernel_end = .;
 }
 

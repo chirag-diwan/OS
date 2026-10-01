@@ -23,8 +23,11 @@ CFLAGS :=  -g \
 					-ffreestanding \
 					-fno-stack-protector \
 					-fno-PIE \
+					-mno-sse \
+					-mno-sse2 \
+					-mno-avx \
 					-mno-red-zone 
-					
+
 
 ASMFLAGS := \
 						-m64
@@ -58,7 +61,7 @@ run: build
 run-monitor: build
 	qemu-system-x86_64 -cdrom bootable.iso -monitor stdio
 
-debug:
+debug: build
 	qemu-system-x86_64 -cdrom bootable.iso -device virtio-gpu-pci -S -s &
 	gdb build/kernel
 

@@ -2,5 +2,8 @@
 #define CVAR_MATH_H
 #include "types.h"
 
+#define square(x) x * x
+#define cube(x) square(x) * x
+#define quad(x) square(x) * square(x)
 
 #endif
