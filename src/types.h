@@ -3,16 +3,15 @@
 
 #define true 1
 #define false 0
-#define u8 unsigned char 
-#define u16 unsigned short
-#define u32 unsigned int
-#define u64 unsigned long long
-#define i8 unsigned char 
-#define i16 unsigned short
-#define i32 unsigned int
-#define i64 unsigned long long
 
-#define offset(x , y) ((size_t)&(((x*)0)->y))
+typedef unsigned char u8 ;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef unsigned long long u64;
+typedef char i8;
+typedef short i16;
+typedef int i32;
+typedef long long i64;
 
 typedef struct __attribute__ ((packed)){
   char signature[4];	// must be "VESA" to indicate valid VBE support

@@ -1,18 +1,15 @@
 #include "interrupts.h"
-#include "pagetable.h"
 #include "print.h"
 #include "types.h"
 
 __attribute__((aligned(16))) idt_entry_t idt[256];
 
-static u8 pageTablemade;
-
 void exception_handler(void* stackframe) {
-  u8 pt_ready = cvar_pagetable_ready();
-  if(pt_ready){
-    interrupt_frame* frame = ((interrupt_frame*)stackframe);
-    cvar_print("Exception occured \n Error Code: %n \n RIP: %x \n", COLOR_RED, COLOR_BLACK , frame->error_code , frame->rip); cvar_print("\n", COLOR_RED, COLOR_BLACK);
-  }
+  interrupt_frame* frame = ((interrupt_frame*)stackframe);
+  cvar_print("Exception occured", COLOR_RED, COLOR_BLACK);
+  cvar_print("\nError Code ", COLOR_RED, COLOR_BLACK);cvar_print_u64(frame->error_code, COLOR_RED, COLOR_BLACK);
+  cvar_print("\nRIP ", COLOR_RED, COLOR_BLACK);cvar_print_hex(frame->rip, COLOR_RED, COLOR_BLACK);
+  cvar_print("\n", COLOR_RED, COLOR_BLACK);
 }
 
 void idt_set_descriptor(u8 vector, ISR isr, u8 flags) {

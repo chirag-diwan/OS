@@ -1,2 +1,7 @@
 Display addr needs to be mapped into page first
 instructions are loaded in the 32 bit mode
+
+TLB 4 way meaning it has a set of 4 memory address per entries
+Mordern implementation has multi level tlb , some TLB l1 is associative while l2 can be n way
+TLB for data and code can be diffrent 
+https://www.felixcloutier.com/x86/cpuid#tbl-3-10

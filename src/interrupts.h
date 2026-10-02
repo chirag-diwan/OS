@@ -30,6 +30,8 @@ typedef struct{
 
 typedef void (*ISR)(void);
 
+extern void enable_interrupts(void);
+
 extern void* isr_stub_table[];
 
 void exception_handler(void* stackframe);

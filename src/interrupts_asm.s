@@ -18,8 +18,10 @@ isr_stub\idx:
   iretq
 .endm
 
-common_isr:
-  iretq
+.globl enable_interrupts
+enable_interrupts:
+  sti
+  ret
   
 
 isr_no_err_stub 0

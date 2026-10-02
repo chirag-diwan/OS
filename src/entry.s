@@ -93,7 +93,6 @@ _start64:
   mov esi, esi
   mov rdx , p4_table
 
-  sti
   call kernel_main
 
 halt_loop:

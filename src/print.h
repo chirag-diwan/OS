@@ -26,8 +26,8 @@
 #define Mode1024x768_24  0x0118 /* 16m */
 #define Mode1024x768_32  0x0118 /* 16m */
 
-#define FONT_SIZE 2
-#define FONT_FRACTION 0.5f 
+#define FONT_SIZE 1
+#define FONT_FRACTION 1 
 
 
 typedef struct {
@@ -66,18 +66,19 @@ typedef struct {
   u32 width;
   u32 height;
   u32 bpp;
-} Framebuffer;
+  u32 x;
+  u32 y;
+  u8 init;
+} PrintCtx;
 
 void video_init(multiboot_info *mbi) ;
 static inline void put_pixel(u32 x, u32 y, Color color) ;
+void print_char(char c, Color fgcolor, Color bgcolor);
 void clear_screen(Color color) ;
 
-typedef struct{
-  u32 x;
-  u32 y;
-} PrintCtx;
-
-void cvar_print(const char* msg , Color fgcolor , Color bgcolor , ...);
+void cvar_print(const char* msg , Color fgcolor , Color bgcolor);
+void cvar_print_hex(u64 value, Color fgcolor, Color bgcolor);
+void cvar_print_u64(u64 value, Color fgcolor, Color bgcolor);
 
 #endif
 
