@@ -4,6 +4,7 @@
 #include "font.h"
 #include "types.h"
 #include "string.h"
+#include "multiboot.h"
 
 #define Mode640x400_8    0x0100 /* 256 */
 #define Mode640x480_8    0x0101 /* 256 */

@@ -56,13 +56,13 @@ $(BUILD_DIR)/%.o: src/%.s
 	$(CC) $(ASMFLAGS) -c $< -o $@
 
 run: build
-	qemu-system-x86_64 -cdrom bootable.iso -device virtio-gpu-pci
+	qemu-system-x86_64 -m 64M -cdrom bootable.iso -device virtio-gpu-pci
 
 run-monitor: build
-	qemu-system-x86_64 -cdrom bootable.iso -monitor stdio
+	qemu-system-x86_64 -m 64M -cdrom bootable.iso -monitor stdio
 
 debug:build
-	qemu-system-x86_64 -cdrom bootable.iso -device virtio-gpu-pci -S -s &
+	qemu-system-x86_64 -m 64M -cdrom bootable.iso -device virtio-gpu-pci -S -s &
 	gdb build/kernel
 
 clean:
