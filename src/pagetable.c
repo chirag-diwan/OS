@@ -1,4 +1,5 @@
 #include "pagetable.h"
+#include "buddy_allocator.h"
 static PageTableCtx ctx = {
   .count = 0,
   .metadata_start = 0,
@@ -32,7 +33,7 @@ int add_direct_physical_child(Entry* parent , u64 childPhysicalAddr , u64 flags)
 
 /*virtual 0x00000000 - virtual 0x001FFFFF are already mapped to literal physical page*/
 void cvar_init_pt_ctx(){
-  ctx.metadata_start = cvar_allocate(CVAR_KERNEL_PAGE_SIZE, CVAR_KERNEL_PAGE_SIZE);
+  ctx.metadata_start = allocate(CVAR_KERNEL_PAGE_SIZE, CVAR_KERNEL_PAGE_SIZE);
 }
 
 Entry* cvar_allocate_entry(){
@@ -42,7 +43,7 @@ Entry* cvar_allocate_entry(){
   cvar_memset((u8*)ret, sizeof(Entry), 0);
 
   ret->count = 0;
-  ret->entries = (u64*)cvar_allocate(CVAR_KERNEL_PAGE_SIZE, CVAR_KERNEL_PAGE_SIZE);
+  ret->entries = (u64*)allocate(CVAR_KERNEL_PAGE_SIZE, CVAR_KERNEL_PAGE_SIZE);
 
   return ret;
 }

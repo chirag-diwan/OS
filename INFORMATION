@@ -5,3 +5,5 @@ TLB 4 way meaning it has a set of 4 memory address per entries
 Mordern implementation has multi level tlb , some TLB l1 is associative while l2 can be n way
 TLB for data and code can be diffrent 
 https://www.felixcloutier.com/x86/cpuid#tbl-3-10
+
+You can get base_addr and size from multiboot header for total memory

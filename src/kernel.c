@@ -1,10 +1,10 @@
+#include "buddy_allocator.h"
 #include "cpuid.h"
 #include "interrupts.h"
 #include "multiboot.h"
 #include "pagetable.h"
 #include "types.h"
 #include "print.h"
-#include "memory.h"
 
 void kernel_main(void* magic , void* infoptr , void* p4_table){
   //enable_sse();
@@ -16,12 +16,13 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
 
   get_available_memory_map(info, &base_addr, &size);
 
-  if(base_addr == 0 && size == 0) return;
+  if(size == 0) return;
+
+  init_buddy_allocr((void*)base_addr, size);
 
   FeatureRegs regs;
   get_features(&regs);
 
-  cvar_init_allocator_ctx();
   cvar_init_pt_ctx();
   cvar_bootstrap_pt();
 
@@ -33,7 +34,8 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
 
   video_init(info);
 
-  clear_screen((Color){.r = 0 , .g = 0 , .b = 255, .a = 0});
+  clear_screen((Color){.r = 0 , .g = 0 , .b = 255, .a = 255});
+
   u8 clflush_linesize = get_clflush_linesize(regs);
   u32 cache_size = clflush_linesize * 8;
 

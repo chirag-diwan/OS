@@ -3,16 +3,18 @@
 
 #include "types.h"
 
-extern char kernel_start[];
-extern char kernel_end[];
+#define align(x , a) (((x) + (a) - 1) & ~((a) - 1))
 
-typedef struct{
-  void* start;
-  u32 size;
-}AllocatorCtx;
+//extern char kernel_start[];
+//extern char kernel_end[];
+//
+//typedef struct{
+//  void* start;
+//  u32 size;
+//}AllocatorCtx;
+//
+//void cvar_init_allocator_ctx();
 
-void cvar_init_allocator_ctx();
-
-void* cvar_allocate(u64 size , u64 alignment );
-void cvar_memset(u8* memory , u64 size , i64 val);
+//void* cvar_allocate(u64 size , u64 alignment );
+void cvar_memset(u8* memory , u64 size , u8 val);
 #endif

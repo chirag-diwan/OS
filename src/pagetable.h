@@ -4,9 +4,9 @@
 #include "math.h"
 #include "types.h"
 #include "memory.h"
+#include "buddy_allocator.h"
 
 #define CVAR_KERNEL_PTE_COUNT 0x200
-#define CVAR_KERNEL_PAGE_SIZE 0x1000
 
 #define PTE_PRESENT        (1ULL << 0)   // P: Present
 #define PTE_WRITABLE       (1ULL << 1)   // R/W: Writable

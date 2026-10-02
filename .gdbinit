@@ -1,4 +1,2 @@
-target remote localhost:1234
-break kernel_main
-continue
-layout next
+[gdb]
+arguments=-nx -ex record

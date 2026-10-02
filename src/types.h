@@ -5,6 +5,8 @@
 #define false 0
 #define NULL 0
 
+# define UINT64_MAX (u64)18446744073709551615ULL
+
 typedef unsigned char u8 ;
 typedef unsigned short u16;
 typedef unsigned int u32;

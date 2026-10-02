@@ -1,0 +1,33 @@
+#ifndef CVAR_BUDDY_ALLOCATOR
+#define CVAR_BUDDY_ALLOCATOR
+
+#include "types.h"
+#include "memory.h"
+#include "math.h"
+
+#define CVAR_KERNEL_PAGE_SIZE 0x1000
+#define CVAR_ALLOCR_MIN_SIZE 0x40
+#define CVAR_ALLOCR_MAX_BITMAP_LEVEL 32
+
+//0x0 is free
+#define CVAR_ALLOCR_ALLOCATED 0x1
+#define CVAR_ALLOCR_SPLIT 0x2
+
+typedef struct{
+  void* base;
+
+  u8* bitmaps[CVAR_ALLOCR_MAX_BITMAP_LEVEL];
+  u64 bitmap_size[CVAR_ALLOCR_MAX_BITMAP_LEVEL];
+  u64 bitmap_chunk_size[CVAR_ALLOCR_MAX_BITMAP_LEVEL];
+
+  u64 maxorder;
+
+  void* arena;
+  u64 arena_size;
+}AllocatorCtx;
+ 
+void init_buddy_allocr(void* base , u64 size);
+void* allocate(u64 size , u64 alignment);
+void deallocate(void* ptr , u64 size);
+
+#endif
