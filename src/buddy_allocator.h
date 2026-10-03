@@ -9,26 +9,27 @@
 #define CVAR_ALLOCR_MIN_SIZE 0x40
 #define CVAR_ALLOCR_MAX_BITMAP_LEVEL 32
 
-#define CVAR_ALLOCR_MAX_ARENA_COUNT 4
+#define CVAR_ALLOCR_MAX_ARENA 4
 
 //0x0 is free
 #define CVAR_ALLOCR_ALLOCATED 0x1
 #define CVAR_ALLOCR_SPLIT 0x2
 
+
 typedef struct{
   void* base;
 
-  u8* bitmaps[CVAR_ALLOCR_MAX_BITMAP_LEVEL];
-  u64 bitmap_size[CVAR_ALLOCR_MAX_BITMAP_LEVEL];
-  u64 bitmap_chunk_size[CVAR_ALLOCR_MAX_BITMAP_LEVEL];
+  u8* bitmaps[CVAR_ALLOCR_MAX_ARENA][CVAR_ALLOCR_MAX_BITMAP_LEVEL];
+  u64 bitmap_size[CVAR_ALLOCR_MAX_ARENA][CVAR_ALLOCR_MAX_BITMAP_LEVEL];
+  u64 bitmap_chunk_size[CVAR_ALLOCR_MAX_ARENA][CVAR_ALLOCR_MAX_BITMAP_LEVEL];
 
-  u64 maxorder;
+  u64 maxorder[CVAR_ALLOCR_MAX_ARENA];
 
-  void* arena;
-  u64 arena_capacity;
-  u64 arena_size;
+  void* arena[CVAR_ALLOCR_MAX_ARENA];
+  u64 arena_size[CVAR_ALLOCR_MAX_ARENA];
+  u64 arena_capacity[CVAR_ALLOCR_MAX_ARENA];
 }AllocatorCtx;
- 
+
 void init_buddy_allocr(void* base , u64 size);
 void* allocate(u64 size , u64 alignment);
 void deallocate(void* ptr , u64 size);
