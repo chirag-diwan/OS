@@ -19,6 +19,7 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
   if(size == 0) return;
 
   init_buddy_allocr((void*)base_addr, size);
+  get_arena_base_capacity(&base_addr, &size);
 
   FeatureRegs regs;
   get_features(&regs);
@@ -28,11 +29,12 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
 
   idt_init();
 
-  enable_interrupts();
-
   info->framebuffer_addr = cvar_add_physical_to_pt(info->framebuffer_addr , info->framebuffer_bpp * info->framebuffer_height * info->framebuffer_width / 8);
 
   video_init(info);
+
+  enable_interrupts();
+
 
   clear_screen((Color){.r = 0 , .g = 0 , .b = 255, .a = 255});
 

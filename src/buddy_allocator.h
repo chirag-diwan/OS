@@ -9,6 +9,8 @@
 #define CVAR_ALLOCR_MIN_SIZE 0x40
 #define CVAR_ALLOCR_MAX_BITMAP_LEVEL 32
 
+#define CVAR_ALLOCR_MAX_ARENA_COUNT 4
+
 //0x0 is free
 #define CVAR_ALLOCR_ALLOCATED 0x1
 #define CVAR_ALLOCR_SPLIT 0x2
@@ -23,11 +25,13 @@ typedef struct{
   u64 maxorder;
 
   void* arena;
+  u64 arena_capacity;
   u64 arena_size;
 }AllocatorCtx;
  
 void init_buddy_allocr(void* base , u64 size);
 void* allocate(u64 size , u64 alignment);
 void deallocate(void* ptr , u64 size);
+void get_arena_base_capacity(u64* base, u64* capacity);
 
 #endif

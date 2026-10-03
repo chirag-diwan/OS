@@ -7,6 +7,12 @@ extern char kernel_end[];
 
 static AllocatorCtx ctx;
 
+
+__attribute__((always_inline))static inline u8 is_block_at_order_allocated(u64 order, u64 byte, u8 bit) {
+  return ((ctx.bitmaps[order][byte] >> bit) & 0x3)  == CVAR_ALLOCR_ALLOCATED;
+}
+
+
 __attribute__((always_inline))static inline u8 is_block_at_order_free(u64 order, u64 byte, u8 bit) {
   return ((ctx.bitmaps[order][byte] >> bit) & 0x3)  == 0;
 }
@@ -24,8 +30,14 @@ __attribute__((always_inline))static inline u8 is_block_split(u64 byte, u8 bit) 
 }
 
 void init_buddy_allocr(void* base, u64 size) {
+  //Leave the kernel 
+  ctx.base = (u64)kernel_end > (u64)base ? kernel_end : base;
+
+  //Reduce the size
+  size -= ((u64)ctx.base - (u64)base);
+
+  //Power of 2 
   size = 1ULL << (63 - __builtin_clzll(size));
-  ctx.base = base;
 
   u64 chunk_size = size;
   u64 order = 0;
@@ -37,7 +49,7 @@ void init_buddy_allocr(void* base, u64 size) {
 
     ctx.bitmap_chunk_size[order] = chunk_size;
     ctx.bitmap_size[order] = entry_byte_count;
-    ctx.bitmaps[order] = (u8*)base + offset;
+    ctx.bitmaps[order] = (u8*)ctx.base + offset;
 
     cvar_memset(ctx.bitmaps[order], entry_byte_count, 0);
 
@@ -49,18 +61,16 @@ void init_buddy_allocr(void* base, u64 size) {
 
   ctx.maxorder = order;
 
-  u64 metadata_end = (u64)base + offset;
+  u64 metadata_end = (u64)ctx.base + offset;
   u64 kernel_end_addr = (u64)kernel_end;
 
   u64 arena_addr = metadata_end;
 
-  if (kernel_end_addr > arena_addr)
-    arena_addr = kernel_end_addr;
-
   arena_addr = align(arena_addr, CVAR_KERNEL_PAGE_SIZE);
 
   ctx.arena = (void*)arena_addr;
-  ctx.arena_size = size - (arena_addr - (u64)base);
+  ctx.arena_capacity = size - (arena_addr - (u64)ctx.base);
+  ctx.arena_size = 0;
 }
 
 
@@ -132,15 +142,60 @@ static u64 cvar_allocate_recurse(u64 size , u32 current_order , u32 idx){
 
 void* allocate(u64 size , u64 alignment){
   u64 alignment_base = size > alignment ? size : alignment;
+
+  if(ctx.arena_size + alignment_base > ctx.arena_capacity){
+    return NULL;
+  }
+
   for(u8 i = 0 ; i < CVAR_ALLOCR_MAX_BITMAP_LEVEL - 1 ; i++){
     if((ctx.bitmap_chunk_size[i] >= alignment_base) && (ctx.bitmap_chunk_size[i + 1] < alignment_base)){
       u64 idx = cvar_allocate_recurse(ctx.bitmap_chunk_size[i], 0 , 0);
-      if(idx == UINT64_MAX)return NULL;
-      else return (ctx.arena + idx * ctx.bitmap_chunk_size[i]);
+      if(idx == UINT64_MAX){
+        return NULL;
+      } else {
+        ctx.arena_size += alignment_base;
+        return (ctx.arena + idx * ctx.bitmap_chunk_size[i]);
+      }
     }
   }
 
   return NULL;
+}
+
+
+static void cvar_deallocate_recurse(u64 current_order , u64 idx){
+  if(current_order == 0){
+    return;
+  }
+
+  u64 parent_idx = idx / 2;
+
+  u32 parent_byte = parent_idx / 4;
+  u32 parent_bit = parent_idx % 4;
+
+  u64 other = idx ^ 1;
+
+  u32 this_byte = idx / 4;
+  u32 this_bit = 2 * ( idx % 4 );
+
+  u32 other_byte = other / 4;
+  u32 other_bit = 2 * (other % 4);
+
+  ctx.bitmaps[current_order][this_byte] &= ~(0x3 << this_bit);
+
+  u8 other_free = is_block_at_order_free(current_order, other_byte, other_bit);
+
+  if(other_free){
+    ctx.bitmaps[current_order - 1][parent_byte] &= ~(0x3 << parent_bit);
+    cvar_deallocate_recurse(current_order - 1, parent_idx);
+  }else{
+    ctx.bitmaps[current_order - 1][parent_byte]
+      &= ~(0x3 << parent_bit);
+
+    ctx.bitmaps[current_order - 1][parent_byte]
+      |= ((u8)CVAR_ALLOCR_SPLIT << parent_bit);
+    return;
+  }
 }
 
 void deallocate(void* ptr , u64 size){
@@ -148,9 +203,12 @@ void deallocate(void* ptr , u64 size){
     if((ctx.bitmap_chunk_size[i] >= size) && (ctx.bitmap_chunk_size[i + 1] < size)){
       cvar_memset(ptr, size ,00);
       u64 idx = (ptr - ctx.arena) / ctx.bitmap_chunk_size[i];
-      u32 byte = idx / 4;
-      u8 bit = 2 * (idx % 4);
-      ctx.bitmaps[i][byte] &= ~(0x3 << bit);
+      cvar_deallocate_recurse(i, idx);
     }
   }
+}
+
+void get_arena_base_capacity(u64* base , u64* capacity){
+  *base = (u64)ctx.arena;
+  *capacity = (u64)ctx.arena_capacity;
 }
