@@ -27,9 +27,17 @@
 #define Mode1024x768_24  0x0118 /* 16m */
 #define Mode1024x768_32  0x0118 /* 16m */
 
-#define FONT_SIZE 1
-#define FONT_FRACTION 1 
+#define FONT_SIZE 2
+#define FONT_FRACTION 0.5
 
+
+typedef union __attribute__((packed)){
+  u64 uint;
+  i64 sint;
+  const char * str;
+}print_arg;
+
+#define cvar_print(format , ...) cvar_print_internal(format , (print_arg[]){ __VA_ARGS__ })
 
 typedef struct {
   u8 a;
@@ -55,10 +63,10 @@ static const Color COLOR_DARK_GRAY   = { 255,  64,  64,  64 };
 static const Color COLOR_LIGHT_GRAY  = { 255, 192, 192, 192 };
 static const Color COLOR_NAVY        = { 255,   0,   0, 128 };
 static const Color COLOR_TEAL        = { 255,   0, 128, 128 };
-static const Color COLOR_LIME        = { 255,   0, 255,   0 };
-static const Color COLOR_MAROON      = { 255, 128,   0,   0 };
-static const Color COLOR_OLIVE       = { 255, 128, 128,   0 };
-static const Color COLOR_TRANSPARENT = { 0, 0, 0, 0 };
+static const Color COLOR_LIME        = { 255,   0, 255,  0  };
+static const Color COLOR_MAROON      = { 255, 128,   0,  0  };
+static const Color COLOR_OLIVE       = { 255, 128, 128,  0  };
+static const Color COLOR_TRANSPARENT = {  0 ,  0 ,  0 ,  0  };
 
 
 typedef struct {
@@ -77,9 +85,6 @@ static inline void put_pixel(u32 x, u32 y, Color color) ;
 void print_char(char c, Color fgcolor, Color bgcolor);
 void clear_screen(Color color) ;
 
-void cvar_print(const char* msg , Color fgcolor , Color bgcolor);
-void cvar_print_hex(u64 value, Color fgcolor, Color bgcolor);
-void cvar_print_u64(u64 value, Color fgcolor, Color bgcolor);
-
+void cvar_print_internal(const char* format , void* args);
 #endif
 

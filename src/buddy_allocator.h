@@ -5,7 +5,7 @@
 #include "memory.h"
 #include "math.h"
 
-#define CVAR_KERNEL_PAGE_SIZE 0x1000
+#define CVAR_KERNEL_PAGE_SIZE 0x01000
 #define CVAR_ALLOCR_MIN_SIZE 0x40
 #define CVAR_ALLOCR_MAX_BITMAP_LEVEL 32
 

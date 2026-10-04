@@ -6,10 +6,7 @@ __attribute__((aligned(16))) idt_entry_t idt[256];
 
 void exception_handler(void* stackframe) {
   interrupt_frame* frame = ((interrupt_frame*)stackframe);
-  cvar_print("Exception occured", COLOR_RED, COLOR_BLACK);
-  cvar_print("\nError Code ", COLOR_RED, COLOR_BLACK);cvar_print_u64(frame->error_code, COLOR_RED, COLOR_BLACK);
-  cvar_print("\nRIP ", COLOR_RED, COLOR_BLACK);cvar_print_hex(frame->rip, COLOR_RED, COLOR_BLACK);
-  cvar_print("\n", COLOR_RED, COLOR_BLACK);
+  cvar_print("Exception occured\nError Code : %u\nRIP : %x\n" , frame->error_code , frame->rip);
 }
 
 void idt_set_descriptor(u8 vector, ISR isr, u8 flags) {

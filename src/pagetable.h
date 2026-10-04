@@ -54,7 +54,7 @@ Entry* cvar_allocate_entry();
 
 void cvar_bootstrap_pt();
 
-u64 cvar_add_physical_to_pt(u64 physical_addr, u64 size) ;
+u64 cvar_add_physical_page_base_to_pt(u64 physical_addr, u64 size) ;
 
 u8 cvar_pagetable_ready();
 

@@ -1,3 +1,4 @@
+#include "acpi.h"
 #include "buddy_allocator.h"
 #include "cpuid.h"
 #include "interrupts.h"
@@ -13,7 +14,6 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
 
   u64 base_addr = 0;
   u64 size = 0;
-
   get_available_memory_map(info, &base_addr, &size);
 
   if(size == 0) return;
@@ -27,29 +27,31 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
   cvar_init_pt_ctx();
   cvar_bootstrap_pt();
 
+  RSDP_t* rsdp = search_rsdp_signature();
+
+  if(rsdp->revision != 0){
+    cvar_print("RSDP Revision not supported\n" , NULL);
+    return;
+  }
+
+  RSDT* rsdt = (RSDT*)cvar_add_physical_page_base_to_pt((u64)rsdp->rsdt_address, CVAR_KERNEL_PAGE_SIZE);
+  u64 madt_addr = (u64)find_table(rsdt , 4 , "APIC");
+
+  u64 virtualIORegSel;
+  u64 virtualIORegWin;
+  parse_madt(madt_addr, &virtualIORegSel, &virtualIORegWin);
+
+
   idt_init();
 
-  info->framebuffer_addr = cvar_add_physical_to_pt(info->framebuffer_addr , info->framebuffer_bpp * info->framebuffer_height * info->framebuffer_width / 8);
+  info->framebuffer_addr = cvar_add_physical_page_base_to_pt(info->framebuffer_addr , info->framebuffer_bpp * info->framebuffer_height * info->framebuffer_width / 8);
 
   video_init(info);
 
   enable_interrupts();
 
-
   clear_screen((Color){.r = 0 , .g = 0 , .b = 255, .a = 255});
 
-  u8 clflush_linesize = get_clflush_linesize(regs);
-  u32 cache_size = clflush_linesize * 8;
-
-  cvar_print("Cache Size:" , COLOR_CYAN , COLOR_BLACK);
-  cvar_print_u64(cache_size , COLOR_CYAN , COLOR_BLACK);
-  cvar_print("\n" , COLOR_CYAN , COLOR_BLACK);
-
-  cvar_print("Mem base addr:" , COLOR_CYAN , COLOR_BLACK);
-  cvar_print_hex(base_addr, COLOR_CYAN , COLOR_BLACK);
-  cvar_print("\n" , COLOR_CYAN , COLOR_BLACK);
-
-  cvar_print("Mem size:" , COLOR_CYAN , COLOR_BLACK);
-  cvar_print_u64(size , COLOR_CYAN , COLOR_BLACK);
-  cvar_print("\n" , COLOR_CYAN , COLOR_BLACK);
+  cvar_print("VirtualIORegSelect : %x\n" , virtualIORegSel);
+  cvar_print("VirtualIORegWindow : %x\n" , virtualIORegWin);
 }

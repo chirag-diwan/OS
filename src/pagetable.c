@@ -73,8 +73,13 @@ void cvar_bootstrap_pt(){
   swap_pgtable(virtual_to_physical((u64)p4_table->entries));
 }
 
-u64 cvar_add_physical_to_pt(u64 physical_addr, u64 size) {
-  u64 page_count = (u64)((size + CVAR_KERNEL_PAGE_SIZE - 1) / CVAR_KERNEL_PAGE_SIZE);
+u64 cvar_add_physical_page_base_to_pt(u64 physical_addr, u64 size) {
+  u64 page_base = physical_addr & ~(CVAR_KERNEL_PAGE_SIZE - 1);
+  u64 offset     = physical_addr &  (CVAR_KERNEL_PAGE_SIZE - 1);
+
+  u64 new_size = size + (offset);
+
+  u64 page_count = (u64)((new_size + CVAR_KERNEL_PAGE_SIZE - 1) / CVAR_KERNEL_PAGE_SIZE);
   u64 out;
 
   for (u64 i = 0; i < page_count; i++) {
@@ -103,7 +108,7 @@ u64 cvar_add_physical_to_pt(u64 physical_addr, u64 size) {
       add_child( ctx.pd, ctx.pt, PTE_PRESENT | PTE_WRITABLE);
     }
 
-    add_direct_physical_child( ctx.pt, physical_addr + i * CVAR_KERNEL_PAGE_SIZE, PTE_PRESENT | PTE_WRITABLE);
+    add_direct_physical_child( ctx.pt, page_base + i * CVAR_KERNEL_PAGE_SIZE, PTE_PRESENT | PTE_WRITABLE);
 
     if(i == 0){
       out = (ctx.pml4->count - 1) * cube(CVAR_KERNEL_PTE_COUNT) * CVAR_KERNEL_PAGE_SIZE +
@@ -113,7 +118,7 @@ u64 cvar_add_physical_to_pt(u64 physical_addr, u64 size) {
     }
   }
 
-  return out;
+  return out + offset;
 }
 
 u8 cvar_pagetable_ready(){

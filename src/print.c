@@ -1,5 +1,6 @@
 #include "print.h"
 #include "font.h"
+#include "string.h"
 #include "types.h"
 
 static PrintCtx ctx = {};
@@ -49,6 +50,15 @@ void clear_screen(Color color)
 
 void print_char(char c, Color fgcolor, Color bgcolor)
 {
+  if(c == '\n' || c == '\r'){
+    ctx.x = 0;
+    ctx.y += CVAR_FONT_HEIGHT * FONT_SIZE;
+
+    if (ctx.y >= ctx.height)
+      ctx.y = 0;
+    return;
+  }
+
   static const u32 height = CVAR_FONT_HEIGHT * FONT_SIZE;
   static const u32 width  = 8 * FONT_SIZE;
 
@@ -75,7 +85,7 @@ void print_char(char c, Color fgcolor, Color bgcolor)
     ctx.y = 0;
 }
 
-void cvar_print(const char *msg, Color fgcolor, Color bgcolor)
+static void cvar_print_string(const char *msg, Color fgcolor, Color bgcolor)
 {
   if (!msg)
     return;
@@ -83,23 +93,12 @@ void cvar_print(const char *msg, Color fgcolor, Color bgcolor)
   u32 i = 0;
 
   while (msg[i] != '\0') {
-    if (msg[i] == '\n') {
-      ctx.x = 0;
-      ctx.y += CVAR_FONT_HEIGHT * FONT_SIZE;
-
-      if (ctx.y >= ctx.height)
-        ctx.y = 0;
-
-      i++;
-      continue;
-    }
-
     print_char(msg[i], fgcolor, bgcolor);
     i++;
   }
 }
 
-void cvar_print_u64(u64 value, Color fgcolor, Color bgcolor)
+static void cvar_print_u64(u64 value, Color fgcolor, Color bgcolor)
 {
   char buf[21];
   u32 pos = 0;
@@ -121,21 +120,72 @@ void cvar_print_u64(u64 value, Color fgcolor, Color bgcolor)
 
   buf[pos] = '\0';
 
-  cvar_print(buf, fgcolor, bgcolor);
+  cvar_print_string(buf ,fgcolor ,bgcolor);
 }
 
-void cvar_print_hex(u64 value, Color fgcolor, Color bgcolor)
+static void cvar_print_hex(u64 value, Color fgcolor, Color bgcolor)
 {
   static const char hex[] = "0123456789abcdef";
 
-  char buf[17];
+  char buf[19];
 
-  buf[16] = '\0';
+  buf[18] = '\0';
+  buf[0] = '0';
+  buf[1] = 'x';
 
-  for (i32 i = 15; i >= 0; i--) {
+  for (i32 i = 17; i >= 2; i--) {
     buf[i] = hex[value & 0xF];
     value >>= 4;
   }
 
-  cvar_print(buf, fgcolor, bgcolor);
+  cvar_print_string(buf, fgcolor, bgcolor);
 }
+
+void cvar_print_internal(const char* format , void* args){
+  if(args == NULL){
+    cvar_print_string(format, COLOR_WHITE, COLOR_BLACK);
+    return;
+  }
+
+  u64 format_size = cvar_strlen(format);
+  u64 idx = 0;
+
+  while(idx < format_size - 1){
+    u8 current = format[idx];
+    u8 next = format[idx + 1];
+
+    if(current == '%' && next == 'x'){
+      idx += 2;
+      cvar_print_hex(*(u64*)args ,COLOR_WHITE , COLOR_BLACK);
+      args += sizeof(u64);
+    }else if(current == '%' && next == 'i'){
+      idx += 2;
+      //print '-' if negative and print the unsigned thing
+      i64 val = *(i64*)args;
+      if(val < 0){
+        print_char('-', COLOR_WHITE, COLOR_BLACK);
+        cvar_print_u64(-val, COLOR_WHITE, COLOR_BLACK);
+      }else{
+        cvar_print_u64(val, COLOR_WHITE, COLOR_BLACK);
+      }
+      args += sizeof(u64);
+    }else if(current == '%' && next == 'u'){
+      idx += 2;
+      cvar_print_u64(*(u64*)args, COLOR_WHITE, COLOR_BLACK);
+      args += sizeof(u64);
+    }else if(current == '%' && next == 's'){
+      idx += 2;
+      const char* str = *(const char**)(args);
+      cvar_print_string(str, COLOR_WHITE, COLOR_BLACK);
+      args += sizeof(u64);
+    }else{
+      print_char(format[idx] , COLOR_WHITE , COLOR_BLACK);
+      idx ++;
+    }
+  }
+
+  if(idx < format_size){
+    print_char(format[idx] , COLOR_WHITE , COLOR_BLACK);
+  }
+}
+
