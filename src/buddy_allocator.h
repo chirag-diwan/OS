@@ -1,11 +1,12 @@
 #ifndef CVAR_BUDDY_ALLOCATOR
 #define CVAR_BUDDY_ALLOCATOR
 
-#include "types.h"
+#include "intdef.h"
 #include "memory.h"
 #include "math.h"
 
-#define CVAR_KERNEL_PAGE_SIZE 0x01000
+#define CVAR_KERNEL_PAGE_SIZE (4096ull) 
+
 #define CVAR_ALLOCR_MIN_SIZE 0x40
 #define CVAR_ALLOCR_MAX_BITMAP_LEVEL 32
 
@@ -15,6 +16,8 @@
 #define CVAR_ALLOCR_ALLOCATED 0x1
 #define CVAR_ALLOCR_SPLIT 0x2
 
+extern char* kernel_start[];
+extern char* kernel_end[];
 
 typedef struct{
   void* base;

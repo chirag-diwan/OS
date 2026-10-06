@@ -2,7 +2,7 @@
 #define CVAR_PRINT_H
 
 #include "font.h"
-#include "types.h"
+#include "intdef.h"
 #include "string.h"
 #include "multiboot.h"
 
@@ -27,14 +27,14 @@
 #define Mode1024x768_24  0x0118 /* 16m */
 #define Mode1024x768_32  0x0118 /* 16m */
 
-#define FONT_SIZE 2
-#define FONT_FRACTION 0.5
+#define FONT_SIZE 1
+#define FONT_FRACTION 1
 
 
 typedef union __attribute__((packed)){
   u64 uint;
   i64 sint;
-  const char * str;
+  const char* str;
 }print_arg;
 
 #define cvar_print(format , ...) cvar_print_internal(format , (print_arg[]){ __VA_ARGS__ })

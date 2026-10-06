@@ -1,7 +1,7 @@
 #include "print.h"
 #include "font.h"
 #include "string.h"
-#include "types.h"
+#include "intdef.h"
 
 static PrintCtx ctx = {};
 

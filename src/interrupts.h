@@ -3,7 +3,7 @@
 
 #define CVAR_IDT_MAX_DESCRIPTORS 32
 
-#include "types.h"
+#include "intdef.h"
 #include "multiboot.h"
 
 typedef struct __attribute__((packed)) {

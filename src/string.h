@@ -1,7 +1,7 @@
 #ifndef CVAR_STRINGS_H
 #define CVAR_STRINGS_H
 
-#include "types.h"
+#include "intdef.h"
 
 /* Compares two NULL TERMINATED STRINGS */
 int cvar_strcmp(const char* s1, const char* s2) ;

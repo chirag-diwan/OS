@@ -1,6 +1,6 @@
 #ifndef CVAR_MODULE_H
 #define CVAR_MODULE_H
 
-#include "types.h"
+#include "intdef.h"
 
 #endif

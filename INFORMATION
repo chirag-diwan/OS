@@ -9,3 +9,9 @@ https://www.felixcloutier.com/x86/cpuid#tbl-3-10
 You can get base_addr and size from multiboot header for total memory
 
 DONT MEMSET IN BUDDY ALLOCR CAUSE IT WILL PAGE FAULT , JUST GIVE THE LITERAL ADDRESS AND THATS IT , THEN MAP THE THING TO PROCESS ADDRESS SPACE
+
+DONT FORGET TO ENABLE NXE (No execute enable) is MSR before using execute disable
+
+I/O ports in the Linux kernel are specific addresses in a dedicated 64 KB I/O address space (primarily on x86 architectures) used by device drivers to communicate with hardware peripherals.  Unlike memory-mapped I/O (MMIO), which shares the system RAM address space, I/O ports require specialized CPU instructions (such as in and out) or specific kernel helper functions to access, ensuring isolation between memory and hardware registers. 
+
+

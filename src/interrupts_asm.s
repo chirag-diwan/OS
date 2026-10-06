@@ -56,6 +56,29 @@ isr_no_err_stub 28
 isr_no_err_stub 29
 isr_err_stub    30
 isr_no_err_stub 31
+isr_no_err_stub 32
+
+.extern keyboard_handler
+keyboard_stub:
+    push rax
+    push rcx
+    push rdx
+    push r8
+    push r9
+    push r10
+    push r11
+
+    cld 
+    call keyboard_handler
+
+    pop r11
+    pop r10
+    pop r9
+    pop r8
+    pop rdx
+    pop rcx
+    pop rax
+    iretq
 
 .globl isr_stub_table
 isr_stub_table:
@@ -91,8 +114,10 @@ isr_stub_table:
     .quad isr_stub29
     .quad isr_stub30
     .quad isr_stub31
+    .quad isr_stub32
+    .quad keyboard_stub
 
-.equ CVAR_IDT_MAX_DESCRIPTORS , 32
+.equ CVAR_IDT_MAX_DESCRIPTORS , 34
 
 .extern idt
 .globl idtr

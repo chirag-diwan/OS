@@ -4,8 +4,9 @@
 #include "buddy_allocator.h"
 #include "print.h"
 #include "string.h"
-#include "types.h"
+#include "intdef.h"
 #include "pagetable.h"
+#include "vector.h"
 
 #define ACPI_SEARCH_REGION_START 0x000E0000
 #define ACPI_SEARCH_REGION_END 0x000FFFFF
@@ -204,115 +205,19 @@ typedef struct __attribute__((packed)){
   GenericAddressStructure X_GPE1Block;
 } FADT;
 
-u8 checksum8(const void *data, u64 length){
-  const u8 *p = (u8*)data;
-  u8 sum = 0;
+typedef struct{
+  u64 virtualIORegSel ;
+  u64 virtualIORegWin ;
+  u64 virtualLocalApic ;
+  Vector intOverrides ;
+  u64 localApicId;
+}APICctx;
 
-  for (u64 i = 0; i < length; i++)
-    sum += p[i];
-
-  return sum;
-}
-
-
-u8 sdt_valid_header(const SDT_header *header){
-  if (!cvar_strcmp_n(header->signature, 4, "RSDT"))
-    return false;
-
-  if (header->length < sizeof(SDT_header))
-    return false;
-
-  u32 entry_bytes = header->length - sizeof(SDT_header);
-
-  if (entry_bytes % 4 != 0)
-    return false;
-
-  if (checksum8(header , header->length) != 0)
-    return false;
-
-  if (header->revision != 1)
-    return false;
-
-  return true;
-}
-
-u8 rsdp_valid(const RSDP_t *rsdp){
-  if (!cvar_strcmp_n(rsdp->signature, 8, "RSD PTR "))
-    return false;
-
-  if (checksum8(rsdp, 20) != 0)
-    return false;
-
-  if (rsdp->revision == 0)
-    return true;
-
-  if (rsdp->length < 36)
-    return false;
-
-  if (checksum8(rsdp, rsdp->length) != 0)
-    return false;
-  return true;
-}
-
-void parse_madt(u64 madt_addr , u64* virtualIORegSel , u64* virtualIORegWin){
-  MADT* madt_table = (MADT*)madt_addr;
-  u8* entry_start = ((u8*)madt_table + 0x2C);
-  u8* entry_end = ((u8*)madt_table + madt_table->header.length);
-
-  for(u8* current = entry_start ; current < entry_end ;){
-    MADTEntry* entry = (MADTEntry*)current;
-    u8 type = entry->madtEntryHeader.type;
-
-    switch (type) {
-      case PROCESSOR_LOCAL_APIC:
-        break;
-      case IO_APIC:
-        *virtualIORegSel = cvar_add_physical_page_base_to_pt(entry->ioApic.io_apic_addr , CVAR_KERNEL_PAGE_SIZE);
-        *virtualIORegWin = (u64)((u8*)virtualIORegSel + 0x10);
-        cvar_print("%u\n" , (u64)type);
-        break;
-      case IO_APIC_INT_SRC_OVERRIDE:
-        break;
-      case IO_APIC_NON_MASK_INT_SRC:
-        break;
-      case LOCAL_APIC_NON_MASK_INT:
-        break;
-      case LOCAL_APIC_ADDR_OVERRIDE:
-        break;
-      case PROCESSOR_LOCAL_X2_APIC:
-        break;
-    }
-    current += entry->madtEntryHeader.record_len;
-  }
-}
-
-void* find_table(RSDT* rsdt , u64 signature_size , const char * signature){
-  if(!sdt_valid_header(&rsdt->header)){
-    return NULL;
-  }
-
-  u32 entries = (rsdt->header.length - sizeof(rsdt->header)) / 4;
-  for(u8 i = 0 ; i < entries ; i++){
-    SDT_header *h = (SDT_header *)(u64)rsdt->entries[i];
-    h = (SDT_header*)cvar_add_physical_page_base_to_pt((u64)h, CVAR_KERNEL_PAGE_SIZE);
-    if (cvar_strcmp_n(h->signature, signature_size, signature)){
-      return (void *)h;
-    }
-  }
-  return NULL;
-}
-
-RSDP_t* search_rsdp_signature(){
-  for(u64 start = ACPI_SEARCH_REGION_START ; start <= ACPI_SEARCH_REGION_END ; start += 16){
-    if(cvar_strcmp_n((const char*)start, 8 , "RSD PTR ")){
-      if(!rsdp_valid((RSDP_t*)start)){
-        return NULL;
-      }
-      //Got the memory region
-      return (RSDP_t*)start;
-    }
-  }
-  return NULL;
-}
-
+const char* madt_entry_type_to_str(u8 t);
+u8 checksum8(const void *data, u64 length);
+u8 sdt_valid_header(const SDT_header *header);
+u8 rsdp_valid(const RSDP_t *rsdp);
+void parse_madt(const MADT* madtTable , u64* localApicId , u64* physicalIORegSel , u64* physicalIORegWin , u64* physicalLocalApic ,Vector* intOverrides);
+void* find_table(const RSDT* rsdt , u64 signature_size , const char * signature);
+RSDP_t* search_rsdp_signature();
 #endif

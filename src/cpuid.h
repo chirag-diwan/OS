@@ -1,7 +1,7 @@
 #ifndef CVAR_CPUID_H
 #define CVAR_CPUID_H
 
-#include "types.h"
+#include "intdef.h"
 
 typedef struct{
   u32 eax;

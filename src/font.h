@@ -1,7 +1,7 @@
 #ifndef CVAR_FONTS_H
 #define CVAR_FONTS_H
 
-#include "types.h"
+#include "intdef.h"
 #define CVAR_FONT_HEIGHT 16
 #define CVAR_FONT_WIDTH 8
 

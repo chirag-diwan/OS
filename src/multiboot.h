@@ -1,7 +1,7 @@
 #ifndef CVAR_MULTIBOOT_H
 #define CVAR_MULTIBOOT_H
 
-#include "types.h"
+#include "intdef.h"
 
 typedef struct __attribute__ ((packed)){
   char signature[4];	// must be "VESA" to indicate valid VBE support

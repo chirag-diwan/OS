@@ -2,25 +2,44 @@
 #define CVAR_PAGETABLE_H
 
 #include "math.h"
-#include "types.h"
+#include "intdef.h"
 #include "memory.h"
 #include "buddy_allocator.h"
 
-#define CVAR_KERNEL_PTE_COUNT 0x200
+#define CVAR_KERNEL_PTE_COUNT (512ull) 
 
-#define PTE_PRESENT        (1ULL << 0)   // P: Present
-#define PTE_WRITABLE       (1ULL << 1)   // R/W: Writable
-#define PTE_USER            (1ULL << 2)   // U/S: User accessible
-#define PTE_PWT             (1ULL << 3)   // PWT: Page-level write-through
-#define PTE_PCD             (1ULL << 4)   // PCD: Page-level cache disable
-#define PTE_ACCESSED        (1ULL << 5)   // A: Accessed
-#define PTE_DIRTY           (1ULL << 6)   // D: Dirty
-#define PTE_PAT             (1ULL << 7)   // PAT: Page Attribute Table
-#define PTE_GLOBAL          (1ULL << 8)   // G: Global
-#define PTE_AVAIL0          (1ULL << 9)   // Available to software
-#define PTE_AVAIL1          (1ULL << 10)  // Available to software
-#define PTE_AVAIL2          (1ULL << 11)  // Available to software
-#define PTE_ADDR_MASK       0x000FFFFFFFFFF000ULL
+enum PagingFlags : u64 {
+  PRESENT          = 1ull << 0,  // Entry/page is present
+  WRITABLE         = 1ull << 1,  // Writes are allowed
+  USER_ACCESSIBLE  = 1ull << 2,  // User-mode access is allowed
+  WRITE_THROUGH    = 1ull << 3,  // Write-through caching
+  CACHE_DISABLE    = 1ull << 4,  // Disable caching
+  ACCESSED         = 1ull << 5,  // Entry/page has been accessed
+  DIRTY            = 1ull << 6,  // Page has been written
+  GLOBAL           = 1ull << 8,  // Translation is global
+
+  PKEY_BIT_0       = 1ull << 59,
+  PKEY_BIT_1       = 1ull << 60,
+  PKEY_BIT_2       = 1ull << 61,
+  PKEY_BIT_3       = 1ull << 62,
+
+  EXECUTE_DISABLE  = 1ull << 63,
+};
+
+
+enum PDPTFlags : u64 {
+  PAGE_SIZE_1GB = 1ull << 7,
+};
+
+
+enum PDEFlags : u64 {
+  PAGE_SIZE_2MB = 1ull << 7,
+};
+
+
+enum PTEFlags : u64 {
+  PAT = 1ull << 7,
+};
 
 struct EntryBase{
   u64* entries; // CVAR_KERNEL_PTE_SIZE
@@ -43,19 +62,12 @@ u64 virtual_to_physical(u64 virt_addr);
 
 int add_child(Entry* parent , Entry* child , u64 flags);
 
-int add_direct_physical_child(Entry* parent , u64 childPhysicalAddr , u64 flags);
-
 extern void swap_pgtable(u64 p4_table);
 
-/*virtual 0x00000000 - virtual 0x001FFFFF are already mapped to literal physical page*/
 void cvar_init_pt_ctx();
-
 Entry* cvar_allocate_entry();
-
 void cvar_bootstrap_pt();
 
-u64 cvar_add_physical_page_base_to_pt(u64 physical_addr, u64 size) ;
-
-u8 cvar_pagetable_ready();
+u64 cvar_add_physical_page_base_to_pt(u64 physical_addr, u64 size , u64 pdpt_flags , u64 pd_flags , u64 pt_flags , u64 addr_flags) ;
 
 #endif

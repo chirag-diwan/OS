@@ -1,14 +1,11 @@
 #include "buddy_allocator.h"
-#include "types.h"
+#include "intdef.h"
 
 #define PAGE_SIZE 64
  
 #define align(x , a) (((x) + (a) - 1) & ~((a) - 1))
 
 static AllocatorCtx ctx;
-
-extern char* kernel_start[];
-extern char* kernel_end[];
 
 __attribute__((always_inline))static inline u8 is_block_at_order_allocated(u64 arena_idx , u64 order, u64 byte, u8 bit) {
   return ((ctx.bitmaps[arena_idx][order][byte] >> bit) & 0x3)  == CVAR_ALLOCR_ALLOCATED;

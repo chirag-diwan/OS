@@ -1,7 +1,7 @@
 #ifndef CVAR_INTRINSIC_H
 #define CVAR_INTRINSIC_H
 
-#include "types.h"
+#include "intdef.h"
 
 extern u64 read_cr0(void);
 extern void write_cr0(u64 value);
