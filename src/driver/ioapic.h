@@ -2,11 +2,11 @@
 #define CVAR_IOAPIC_DRIVER_H
 
 #include "../acpi.h"
-#include "../buddy_allocator.h"
-#include "../pagetable.h"
-#include "../ports.h"
+#include "../allocator/buddy_allocator.h"
+#include "../ptbl/pagetable.h"
+#include "../pmio.h"
 #include "../intdef.h"
-#include "../vector.h"
+#include "../datastructures/vector.h"
 
 typedef struct{
   u64 virtualIORegSel ;

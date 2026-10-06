@@ -1,14 +1,19 @@
 #include "./keyboard.h"
 
-static KeyboardDriverCtx ctx;
+static KeyboardDriverCtx keyboardDriverCtx;
+
+RingBuffer* getScanCodeBuffer(){
+  return &keyboardDriverCtx.scan_codes;
+}
 
 void init_keyboard(u64 localApicId , u64 virtualLocalApic , u64 virtualIORegSel , u64 virtualIORegWin, Vector overrides){
-  ctx.vector = 0x21;
-  ctx.keyboardGsi = 1;
+  keyboardDriverCtx.scan_codes = ringbuffer_new();
+  keyboardDriverCtx.vector = 0x21;
+  keyboardDriverCtx.keyboardGsi = 1;
 
   for_each_in_vec(IOApicIntSrcOverride, override, &overrides){
     if (override->bus_src == 0 && override->irq_src == 1) {
-      ctx.keyboardGsi = override->global_sys_int;
+      keyboardDriverCtx.keyboardGsi = override->global_sys_int;
     }
   }
 
@@ -25,15 +30,18 @@ void init_keyboard(u64 localApicId , u64 virtualLocalApic , u64 virtualIORegSel 
 
 void enable_keyboard_interrupt(){
   u8 apic_id = getLocalApicId();
-  const u8 REDTBL_LOW_OFFSET  = 0x10 + (ctx.keyboardGsi * 2);
-  const u8 REDTBL_HIGH_OFFSET = 0x10 + (ctx.keyboardGsi * 2) + 1;
+  const u8 REDTBL_LOW_OFFSET  = 0x10 + (keyboardDriverCtx.keyboardGsi * 2);
+  const u8 REDTBL_HIGH_OFFSET = 0x10 + (keyboardDriverCtx.keyboardGsi * 2) + 1;
 
   u32 high_val = (apic_id << 24);
-  u32 low_val = ctx.vector;
+  u32 low_val = keyboardDriverCtx.vector;
   ioapic_write(REDTBL_HIGH_OFFSET, high_val);
   ioapic_write(REDTBL_LOW_OFFSET, low_val);
-
-  debug_dump_ioapic_pin(ctx.keyboardGsi);
-  debug_dump_ioapic_pin(1);
-  debug_dump_ioapic_pin(2);
 }
+
+void keyboard_handler(){
+  u8 sc = inb(0x60);
+  ringbuffer_push_8b(&keyboardDriverCtx.scan_codes , sc);
+  lapic_write(LAPIC_EOI_REG, 0);
+}
+

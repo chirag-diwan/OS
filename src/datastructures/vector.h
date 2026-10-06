@@ -1,9 +1,9 @@
 #ifndef CVAR_VECTOR_H
 #define CVAR_VECTOR_H
 
-#include "buddy_allocator.h"
-#include "intdef.h"
-#include "memory.h"
+#include "../allocator/buddy_allocator.h"
+#include "../intdef.h"
+#include "../memory.h"
 typedef struct{
   u8* data;
   u64 size;

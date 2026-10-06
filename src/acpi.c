@@ -1,7 +1,5 @@
 #include "acpi.h"
-#include "pagetable.h"
-#include "pmio.h"
-#include "vector.h"
+#include "msr.h"
 
 const char* madt_entry_type_to_str(u8 t){
   switch(t){

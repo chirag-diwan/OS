@@ -3,8 +3,8 @@
 
 #define CVAR_IDT_MAX_DESCRIPTORS 32
 
-#include "intdef.h"
-#include "multiboot.h"
+#include "../intdef.h"
+#include "../multiboot.h"
 
 typedef struct __attribute__((packed)) {
   u16    isr_low;      // The lower 16 bits of the ISR's address

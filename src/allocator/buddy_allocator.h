@@ -1,9 +1,9 @@
 #ifndef CVAR_BUDDY_ALLOCATOR
 #define CVAR_BUDDY_ALLOCATOR
 
-#include "intdef.h"
-#include "memory.h"
-#include "math.h"
+#include "../intdef.h"
+#include "../memory.h"
+#include "../math.h"
 
 #define CVAR_KERNEL_PAGE_SIZE (4096ull) 
 

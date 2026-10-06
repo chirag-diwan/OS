@@ -1,12 +1,12 @@
 #ifndef CVAR_ACPI_H
 #define CVAR_ACPI_H
 
-#include "buddy_allocator.h"
+#include "./allocator/buddy_allocator.h"
 #include "print.h"
 #include "string.h"
 #include "intdef.h"
-#include "pagetable.h"
-#include "vector.h"
+#include "./ptbl/pagetable.h"
+#include "./datastructures/vector.h"
 
 #define ACPI_SEARCH_REGION_START 0x000E0000
 #define ACPI_SEARCH_REGION_END 0x000FFFFF

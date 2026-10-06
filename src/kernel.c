@@ -1,12 +1,12 @@
 #include "acpi.h"
-#include "buddy_allocator.h"
+#include "allocator/buddy_allocator.h"
 #include "cpuid.h"
 #include "driver/ioapic.h"
 #include "driver/keyboard.h"
-#include "interrupts.h"
-#include "pmio.h"
+#include "interrupts/interrupts.h"
 #include "multiboot.h"
-#include "pagetable.h"
+#include "ptbl/pagetable.h"
+#include "datastructures/ring_buffer.h"
 #include "intdef.h"
 #include "print.h"
 
@@ -72,6 +72,12 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
 
   enable_interrupts();
 
+  RingBuffer* scCodeBuf = getScanCodeBuffer();
+
   while(true){
+    u8 sc = ringbuffer_read_8b(scCodeBuf);
+    if (sc && !(sc & 0x80)) {
+      print_char(keymap[sc], COLOR_WHITE, COLOR_BLACK);
+    }
   }
 }

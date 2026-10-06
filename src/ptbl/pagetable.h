@@ -1,10 +1,10 @@
 #ifndef CVAR_PAGETABLE_H
 #define CVAR_PAGETABLE_H
 
-#include "math.h"
-#include "intdef.h"
-#include "memory.h"
-#include "buddy_allocator.h"
+#include "../math.h"
+#include "../intdef.h"
+#include "../memory.h"
+#include "../allocator/buddy_allocator.h"
 
 #define CVAR_KERNEL_PTE_COUNT (512ull) 
 

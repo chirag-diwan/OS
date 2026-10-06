@@ -1,5 +1,5 @@
 #include "buddy_allocator.h"
-#include "intdef.h"
+#include "../intdef.h"
 
 #define PAGE_SIZE 64
  

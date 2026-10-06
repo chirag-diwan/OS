@@ -1,15 +1,6 @@
 #include "pagetable.h"
-#include "buddy_allocator.h"
-#include "math.h"
 
-static PageTableCtx ctx = {
-  .count = 0,
-  .metadata_start = 0,
-  .pd = 0,
-  .pdpt = 0,
-  .pt = 0,
-  .pml4 = 0
-};
+static PageTableCtx ctx = {};
 
 /*Identiy map*/
 u64 virtual_to_physical(u64 virt_addr){

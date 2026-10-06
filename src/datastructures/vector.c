@@ -1,6 +1,5 @@
 #include "vector.h"
 
-
 Vector vector_new(){
   Vector v;
 
