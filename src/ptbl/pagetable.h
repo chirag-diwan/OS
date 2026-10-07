@@ -55,7 +55,7 @@ typedef struct{
   Entry* pdpt;
   Entry* pd;
   Entry* pt;
-} PageTableCtx;
+} PageTable;
 
 /*Identiy map*/
 u64 virtual_to_physical(u64 virt_addr);
@@ -64,10 +64,10 @@ int add_child(Entry* parent , Entry* child , u64 flags);
 
 extern void swap_pgtable(u64 p4_table);
 
-void cvar_init_pt_ctx();
-Entry* cvar_allocate_entry();
+PageTable pagetable_new();
+Entry* cvar_allocate_entry(PageTable* ctx);
 void cvar_bootstrap_pt();
 
-u64 cvar_add_physical_page_base_to_pt(u64 physical_addr, u64 size , u64 pdpt_flags , u64 pd_flags , u64 pt_flags , u64 addr_flags) ;
+u64 cvar_add_physical_page_base_to_pt(PageTable* ctx , u64 physical_addr, u64 size , u64 pdpt_flags , u64 pd_flags , u64 pt_flags , u64 addr_flags);
 
 #endif

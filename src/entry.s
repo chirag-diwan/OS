@@ -82,7 +82,7 @@ _start:
 
 .code64
 _start64:
-  mov ax, OFFSET FLAT:gdt64_data
+  mov ax, OFFSET FLAT:kernel_data_seg
   mov ds, ax
   mov es, ax
   mov fs, ax
@@ -105,16 +105,18 @@ halt_loop:
 .align 4
 long_mode_jump:
   .long _start64
-  .word gdt64_code
+  .word kernel_code_seg
+
+
 
 .section .rodata
 .align 8
 gdt64:
 .quad 0x0000000000000000          # 0x00: Null descriptor
-.equ gdt64_code, . - gdt64
-.quad 0x0020980000000000          # 0x08: 64-bit Code descriptor
-.equ gdt64_data, . - gdt64
-.quad 0x0000920000000000          # 0x10: 64-bit Data descriptor
+.equ kernel_code_seg, . - gdt64
+.quad 0x00af9a000000ffff
+.equ kernel_data_seg, . - gdt64
+.quad 0x00cf92000000ffff          # 0x10: 64-bit Data descriptor
 
 gdt64_pointer:
 .word . - gdt64 - 1      

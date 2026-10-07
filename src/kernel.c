@@ -3,6 +3,7 @@
 #include "cpuid.h"
 #include "driver/ioapic.h"
 #include "driver/keyboard.h"
+#include "gdt.h"
 #include "interrupts/interrupts.h"
 #include "multiboot.h"
 #include "ptbl/pagetable.h"
@@ -33,6 +34,7 @@ void kernel_main(void* magic , void* infoptr , void* p4_table){
   cvar_init_pt_ctx();
   cvar_bootstrap_pt();
 
+  setup_new_gdt();
   idt_init();
 
   info->framebuffer_addr = cvar_add_physical_page_base_to_pt(

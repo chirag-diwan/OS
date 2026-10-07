@@ -1,8 +1,5 @@
 #include "pagetable.h"
 
-static PageTableCtx ctx = {};
-
-/*Identiy map*/
 u64 virtual_to_physical(u64 virt_addr){
   return virt_addr;
 }
@@ -25,13 +22,15 @@ int add_direct_physical_child(Entry* parent , u64 childPhysicalAddr , u64 flags)
 
 
 /*virtual 0x00000000 - virtual 0x001FFFFF are already mapped to literal physical page*/
-void cvar_init_pt_ctx(){
-  ctx.metadata_start = allocate(CVAR_KERNEL_PAGE_SIZE, CVAR_KERNEL_PAGE_SIZE);
+PageTable pagetable_new(){
+  PageTable pt;
+  pt.metadata_start = allocate(CVAR_KERNEL_PAGE_SIZE, CVAR_KERNEL_PAGE_SIZE);
+  return pt;
 }
 
-Entry* cvar_allocate_entry(){
-  Entry* ret = ((Entry*)ctx.metadata_start + ctx.count);
-  ctx.count++;
+Entry* cvar_allocate_entry(PageTable* pt){
+  Entry* ret = ((Entry*)pt->metadata_start + pt->count);
+  pt->count++;
 
   cvar_memset((u8*)ret, sizeof(Entry), 0);
 
@@ -41,21 +40,20 @@ Entry* cvar_allocate_entry(){
   return ret;
 }
 
-void cvar_bootstrap_pt(){
-  Entry* p4_table = cvar_allocate_entry();
-  Entry* p3_table = cvar_allocate_entry();
-  Entry* p2_table = cvar_allocate_entry();
-  Entry* p1_table = cvar_allocate_entry();
+void cvar_bootstrap_pt(PageTable* pt){
+  Entry* p4_table = cvar_allocate_entry(pt);
+  Entry* p3_table = cvar_allocate_entry(pt);
+  Entry* p2_table = cvar_allocate_entry(pt);
+  Entry* p1_table = cvar_allocate_entry(pt);
 
-  ctx.pml4 = p4_table;
-  ctx.pdpt = p3_table;
-  ctx.pd = p2_table;
-  ctx.pt = p1_table;
+  pt->pml4 = p4_table;
+  pt->pdpt = p3_table;
+  pt->pd = p2_table;
+  pt->pt = p1_table;
 
   add_child(p4_table, p3_table, PRESENT | WRITABLE );
   add_child(p3_table, p2_table, PRESENT | WRITABLE );
   add_child(p2_table, p1_table, PRESENT | WRITABLE );
-
 
   //map the first 2 mib
   for (u64 i = 0; i < 512; i++) {
@@ -72,7 +70,7 @@ void cvar_bootstrap_pt(){
   swap_pgtable(virtual_to_physical((u64)p4_table->entries));
 }
 
-u64 cvar_add_physical_page_base_to_pt(u64 physical_addr, u64 size , u64 pdpt_flags , u64 pd_flags , u64 pt_flags , u64 addr_flags) {
+u64 cvar_add_physical_page_base_to_pt(PageTable* pt , u64 physical_addr, u64 size , u64 pdpt_flags , u64 pd_flags , u64 pt_flags , u64 addr_flags) {
   u64 page_base = physical_addr & ~(CVAR_KERNEL_PAGE_SIZE - 1);
   u64 offset     = physical_addr &  (CVAR_KERNEL_PAGE_SIZE - 1);
 
@@ -82,44 +80,40 @@ u64 cvar_add_physical_page_base_to_pt(u64 physical_addr, u64 size , u64 pdpt_fla
   u64 out;
 
   for (u64 i = 0; i < page_count; i++) {
-    if (ctx.pdpt->count >= CVAR_KERNEL_PTE_COUNT) {
-      ctx.pdpt = cvar_allocate_entry();
+    if (pt->pdpt->count >= CVAR_KERNEL_PTE_COUNT) {
+      pt->pdpt = cvar_allocate_entry(pt);
 
-      add_child( ctx.pml4, ctx.pdpt, pdpt_flags);
+      add_child( pt->pml4, pt->pdpt, pdpt_flags);
 
-      ctx.pd = cvar_allocate_entry();
-      add_child( ctx.pdpt, ctx.pd, pd_flags);
+      pt->pd = cvar_allocate_entry(pt);
+      add_child( pt->pdpt, pt->pd, pd_flags);
 
-      ctx.pt = cvar_allocate_entry();
-      add_child( ctx.pd, ctx.pt, pt_flags);
+      pt->pt = cvar_allocate_entry(pt);
+      add_child( pt->pd, pt->pt, pt_flags);
     }
 
-    else if (ctx.pd->count >= CVAR_KERNEL_PTE_COUNT) {
-      ctx.pd = cvar_allocate_entry();
-      add_child( ctx.pdpt, ctx.pd, pd_flags);
+    else if (pt->pd->count >= CVAR_KERNEL_PTE_COUNT) {
+      pt->pd = cvar_allocate_entry(pt);
+      add_child( pt->pdpt, pt->pd, pd_flags);
 
-      ctx.pt = cvar_allocate_entry();
-      add_child( ctx.pd, ctx.pt, pt_flags);
+      pt->pt = cvar_allocate_entry(pt);
+      add_child( pt->pd, pt->pt, pt_flags);
     }
 
-    else if (ctx.pt->count >= CVAR_KERNEL_PTE_COUNT) {
-      ctx.pt = cvar_allocate_entry();
-      add_child( ctx.pd, ctx.pt, pt_flags);
+    else if (pt->pt->count >= CVAR_KERNEL_PTE_COUNT) {
+      pt->pt = cvar_allocate_entry(pt);
+      add_child( pt->pd, pt->pt, pt_flags);
     }
 
-    add_direct_physical_child( ctx.pt, page_base + i * CVAR_KERNEL_PAGE_SIZE, addr_flags);
+    add_direct_physical_child( pt->pt, page_base + i * CVAR_KERNEL_PAGE_SIZE, addr_flags);
 
     if(i == 0){
-      out = (ctx.pml4->count - 1) * (cube(CVAR_KERNEL_PTE_COUNT) * CVAR_KERNEL_PAGE_SIZE) +
-        (ctx.pdpt->count - 1) * (square(CVAR_KERNEL_PTE_COUNT) * CVAR_KERNEL_PAGE_SIZE) +
-        (ctx.pd->count - 1) * (CVAR_KERNEL_PTE_COUNT * CVAR_KERNEL_PAGE_SIZE) +
-        (ctx.pt->count - 1) * CVAR_KERNEL_PAGE_SIZE;
+      out = (pt->pml4->count - 1) * (cube(CVAR_KERNEL_PTE_COUNT) * CVAR_KERNEL_PAGE_SIZE) +
+        (pt->pdpt->count - 1) * (square(CVAR_KERNEL_PTE_COUNT) * CVAR_KERNEL_PAGE_SIZE) +
+        (pt->pd->count - 1) * (CVAR_KERNEL_PTE_COUNT * CVAR_KERNEL_PAGE_SIZE) +
+        (pt->pt->count - 1) * CVAR_KERNEL_PAGE_SIZE;
     }
   }
 
   return out + offset;
-}
-
-u8 cvar_pagetable_ready(){
-  return ctx.metadata_start != 0;
 }

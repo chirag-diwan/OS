@@ -36,7 +36,7 @@ extern void* isr_stub_table[];
 
 void exception_handler(void* stackframe);
 
-void idt_set_descriptor(u8 vector, ISR isr  , u8 flags);
+void idt_set_descriptor(u8 vector, ISR isr , u8 ist , u8 flags);
 void idt_init();
 
 #endif
